@@ -63,7 +63,7 @@ Every finding must cite `file:line` and pass the 4-check triage gate (`confirmed
 
 1. Clone this repository:
    ```bash
-   git clone https://gitea.aikchol.com/ahc/aegis.git
+   git clone https://github.com/cooolbite/Aegis.git
    ```
 2. Copy `.agents/` and `.ai-workspace-template/` into your target project root.
 3. Invoke in Antigravity:
