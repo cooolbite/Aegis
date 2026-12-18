@@ -53,7 +53,7 @@ Phase 4: 5-Axis QA Gate (QA Gatekeeper: @code-audit + @security-audit)
 2. **Correctness & Zero Regression:** Task `Verify Command` passes with real assertions and full test suite passes 100%.
 3. **Security & Bug-Hunting (`code-audit` + `security-audit`):** Source-first diff audit (`vuln-patterns.md` incl. §8 Regression & Diff Hunting), escalating auth/crypto/critical boundaries to `security-audit/`.
 4. **Performance & Error Hygiene (`code-audit` §6–§7):** Zero N+1/unbounded queries, memory leaks, unclosed handles, or swallowed exceptions.
-5. **Code Health & Simplification (`code-audit` §1–§5 + Ponytail):** Minimal surgical diff, no unrequested abstractions, no dead weight.
+5. **Code Health, SonarQube Gate & Simplification (`code-audit` + `sonarqube-gate.md` + Ponytail):** Sonar Way pre-flight (Cognitive Complexity `<= 15`, `0` Security Hotspots, `<= 3%` duplication, `>= 80%` new-code coverage), minimal surgical diff, no dead weight.
 
 Every finding must cite `file:line` and pass the 4-check triage gate (`confirmed` with severity vs. `needs_validation` without severity).
 

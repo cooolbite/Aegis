@@ -22,6 +22,7 @@ Most code-review prompts fail in one of three ways:
 | **[`tech-debt-skill`](https://github.com/cooolbite/tech-debt-skill)** | Forced Phase 1 orientation (`git log` churn × largest files), 9 engineering-health dimensions, stack tooling, required *"Things That Look Bad But Are Actually Fine"*, repeat-run diffing, and no-rewrite discipline. |
 | **[`cloudflare/security-audit-skill`](https://github.com/cloudflare/security-audit-skill)** | Focused vs. Full Repo operating modes, strict **Boundary & Result** rule, **Certainty vs. Severity** separation (`needs_validation` never gets a severity), and explicit coverage/skipped-scope accounting. |
 | **[`Claude-BugHunter`](https://github.com/elementalsouls/Claude-BugHunter)** | Source-level `hunt-*` vulnerability patterns (IDOR/BOLA/BFLA, injection sinks, SSRF, race conditions, business logic, AI/LLM boundaries, CI/CD secrets), the **Layer-Ordering Trap** (`400` before auth ≠ auth bypass), and regression/diff hunting. |
+| **SonarQube Quality Gate (Sonar Way)** | Clean-as-You-Code pre-flight rules: Reliability bugs (`S*`), Maintainability smells (Cognitive Complexity `<=15`, dead stores, commented code), `0` unreviewed Security Hotspots, Duplication `<=3%`, New Code Coverage `>=80%`, and local analyzer commands. |
 
 ---
 
@@ -64,7 +65,8 @@ code-audit/
 ├── SKILL.md                         # Core 4-phase protocol, operating modes, triage gates, deliverable format
 ├── references/
 │   ├── audit-dimensions.md          # 9 tech-debt dimensions + TS/JS, Python, Rust, Go static tooling
-│   └── vuln-patterns.md             # Source-level security & bug-hunting classes + regression checks
+│   ├── vuln-patterns.md             # Source-level security & bug-hunting classes + regression checks
+│   └── sonarqube-gate.md            # SonarQube Quality Gate (Sonar Way) rules, hotspots & local pre-flight checks
 └── README.md
 ```
 

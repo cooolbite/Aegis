@@ -14,7 +14,7 @@ Load `.agents/skills/code-audit/SKILL.md` and run it in **Focused / Diff Audit M
    - **Authority & Impact Check:** Confirm a reachable path and real consequence; reject purely theoretical findings.
    - **Intentionality Check:** Check comments, tests, and callers; do not reject load-bearing or intentional patterns.
 4. **Separate Certainty from Severity:** Only `confirmed` findings receive severity (`Critical` / `High` / `Medium` / `Low` / `Info`). `needs_validation` items receive **no severity** and never trigger a rejection by themselves.
-5. **Rejection Threshold:** Mark `REJECTED` on any failed Axis, any `confirmed` `Critical` or `High` finding, or any `confirmed` `Medium` finding introduced by the task's diff.
+5. **Rejection Threshold:** Mark `REJECTED` on any failed Axis, any `confirmed` `Critical` or `High` finding, any `confirmed` `Medium` finding introduced by the task's diff, or any **SonarQube Quality Gate Blocker** (Sonar Way New Code).
 
 ## The 5-Axis Review Process
 
@@ -37,6 +37,7 @@ Apply `.agents/skills/code-audit/references/vuln-patterns.md` (especially **§8 
 2. **Injection, Parsing & Data Isolation (`vuln-patterns.md` §2, §5 / `DATA-ISOLATION-AND-LIFECYCLE.md`):** Zero hardcoded secrets, parameterized queries, safe parsing/deserialization, and no cross-tenant/debug data leakage.
 3. **Files, SSRF, State & Race Conditions (`vuln-patterns.md` §3, §4 / `ATTACK-CLASSES.md`):** Check path traversal, SSRF, TOCTOU, state machine skips, and non-atomic check-then-act races.
 4. **Regression & Diff Hunting (`vuln-patterns.md` §8):** Confirm the diff did not reorder middleware, patch only one endpoint while leaving sibling/batch routes exposed, or weaken existing guards/error handlers.
+5. **SonarQube Security Hotspots (`sonarqube-gate.md` §4):** Verify `0` unreviewed Security Hotspots (weak crypto/RNG `S4790`/`S2245`, ReDoS `S5852`, TLS bypass `S4830`, permissive CORS `S5122`, insecure cookies `S2092`/`S3330`, hardcoded IPs/secrets `S1313`/`S2068`).
 
 ### Axis 4: Performance, Error Handling & Resource Hygiene (`code-audit` §6–§7)
 Apply `.agents/skills/code-audit/references/audit-dimensions.md` (§6 Performance & Resource Hygiene, §7 Error Handling & Observability):
@@ -44,11 +45,12 @@ Apply `.agents/skills/code-audit/references/audit-dimensions.md` (§6 Performanc
 2. **Error Handling:** No swallowed exceptions (`catch (e) {}`), blanket catches hiding bugs, or inconsistent error shapes.
 3. **Dependency Bloat:** No external dependencies added for a few lines of logic.
 
-### Axis 5: Code Health, Tech Debt & Simplification (`code-audit` §1–§5 + Ponytail)
-Apply `.agents/skills/code-audit/references/audit-dimensions.md` (§1–§5) and Ponytail minimalism:
+### Axis 5: Code Health, SonarQube Quality Gate & Simplification (`code-audit` §1–§5 + `sonarqube-gate.md` + Ponytail)
+Apply `.agents/skills/code-audit/references/audit-dimensions.md` (§1–§5), `.agents/skills/code-audit/references/sonarqube-gate.md` (§1–§3, §5), and Ponytail minimalism:
 1. **Minimal Surgical Diff:** Tightly focused on the root cause; zero unrequested wrappers, factories, or abstractions with 1 caller.
-2. **Type, Test & Consistency Hygiene:** No unsafe `any`/`# type: ignore` escapes, assertion-free/skipped tests, or consistency rot.
-3. **Dead Weight:** No commented-out code, orphaned files, temporary logs, or unused imports.
+2. **Sonar Way Maintainability & Reliability:** Cognitive Complexity `<= 15` (`S3776`), parameters `<= 7` (`S107`), no nested ternaries (`S3358`), no dead stores/unused symbols (`S1854`/`S1481`), no identical branches (`S1871`), no floating promises (`S6544`), and duplicated lines `<= 3%`.
+3. **Type, Test & Consistency Hygiene:** No unsafe `any`/`# type: ignore` escapes, assertion-free/skipped tests, or consistency rot; target `>= 80%` coverage on new code (run local coverage command when configured).
+4. **Dead Weight:** No commented-out code (`S125`), orphaned files, temporary logs, or unused imports (`S1128`).
 
 ---
 
@@ -56,7 +58,7 @@ Apply `.agents/skills/code-audit/references/audit-dimensions.md` (§1–§5) and
 1. Run the task's explicit **`Verify Command`** from `.ai-workspace/TASK-BOARD.md`.
 2. Run full test suite $\rightarrow$ Must PASS 100%.
 3. Run project build $\rightarrow$ Must exit code 0.
-4. Run project linter and static typecheck $\rightarrow$ 0 errors / 0 warnings.
+4. Run project linter, static typecheck, and local Sonar/coverage checks if configured (`sonarqube-gate.md` §6) $\rightarrow$ 0 errors / 0 warnings.
 
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: code-audit
-description: Use when auditing a codebase, module, or diff for security vulnerabilities, tech debt, architectural decay, bug patterns, or code quality — whether for a full repo audit, a targeted review, or a regression check.
+description: Use when auditing a codebase, module, or diff for security vulnerabilities, SonarQube Quality Gate readiness, tech debt, architectural decay, bug patterns, or code quality — whether for a full repo audit, a targeted review, or a regression check.
 ---
 
 # Code Audit
@@ -39,6 +39,7 @@ Run stack-appropriate static tools in parallel when available (note missing tool
 |---|---|---|
 | **Tech Debt & Engineering Health** (9 dimensions + stack tooling) | [references/audit-dimensions.md](references/audit-dimensions.md) | Always in Full mode; relevant dimensions in Focused mode |
 | **Security & Bug-Hunting Classes** (source-level `hunt-*` + trust boundaries) | [references/vuln-patterns.md](references/vuln-patterns.md) | Any code handling untrusted input, auth, state, files, or external calls |
+| **SonarQube Quality Gate (Sonar Way)** (Reliability, Maintainability, Hotspots, Duplication `<=3%`, Coverage `>=80%`) | [references/sonarqube-gate.md](references/sonarqube-gate.md) | Always on PR/diff pre-flight checks, CI gate prep, or Full mode |
 
 ## Phase 3: Triage & Validation Gate
 

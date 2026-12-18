@@ -109,7 +109,7 @@ Execute tasks from `.ai-workspace/TASK-BOARD.md` via wave-based parallel sub-age
       - **Axis 2 (Correctness & Regression):** Task's `Verify Command` passes with real assertions AND full repository test suite passes 100%.
       - **Axis 3 (Security & Bug-Hunting):** Audits diff + callers against `code-audit/references/vuln-patterns.md` (including §8 Regression & Diff Hunting) and escalates auth/crypto/critical boundaries to `security-audit/`.
       - **Axis 4 (Performance & Resource Hygiene):** Audits against `code-audit/references/audit-dimensions.md` (§6 Performance, §7 Error Handling) — zero N+1 queries, memory leaks, swallowed exceptions, or unclosed handles.
-      - **Axis 5 (Code Health & Simplification):** Audits against `code-audit/references/audit-dimensions.md` (§1–§5) + Ponytail minimalism — surgical diff, no unrequested abstractions/wrappers or dead weight.
+      - **Axis 5 (Code Health, SonarQube Gate & Simplification):** Audits against `code-audit/references/audit-dimensions.md` (§1–§5), `code-audit/references/sonarqube-gate.md` (Sonar Way: Cognitive Complexity `<= 15`, `0` Security Hotspots, `<= 3%` duplication, `>= 80%` new-code coverage), and Ponytail minimalism.
     - Enforce the `code-audit` **Triage & Validation Gate** (exact `file:line` citations; `confirmed` findings with severity vs. `needs_validation` with no severity).
     - Execute terminal verification commands.
     - Append audit verdict (`APPROVED` or `REJECTED`) to `.ai-workspace/REVIEW-LOG.md`.
