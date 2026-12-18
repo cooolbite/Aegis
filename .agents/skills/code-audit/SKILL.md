@@ -35,11 +35,22 @@ Conduct a source-first, evidence-backed audit combining **engineering health / t
 
 Run stack-appropriate static tools in parallel when available (note missing tools and move on—never install globals without permission).
 
+- **Existing SonarQube Project Pre-Fetch (One-Shot Pass):** When `sonar-project.properties` and local audit credentials (e.g. `.env-audit`) exist, query `/api/issues/search?componentKeys=<key>&inNewCodePeriod=true&statuses=OPEN,CONFIRMED,REOPENED` (all severities `BLOCKER`/`CRITICAL`/`HIGH`/`MAJOR`/`MEDIUM`) and `/api/hotspots/search?projectKey=<key>&status=TO_REVIEW` **before** editing, so every gate-blocking issue is fixed in a single pass instead of across multiple CI rounds. Never print tokens or credentials.
+
 | Audit Axis | Reference | When to Apply |
 |---|---|---|
 | **Tech Debt & Engineering Health** (9 dimensions + stack tooling) | [references/audit-dimensions.md](references/audit-dimensions.md) | Always in Full mode; relevant dimensions in Focused mode |
 | **Security & Bug-Hunting Classes** (source-level `hunt-*` + trust boundaries) | [references/vuln-patterns.md](references/vuln-patterns.md) | Any code handling untrusted input, auth, state, files, or external calls |
 | **SonarQube Quality Gate (Sonar Way)** (Reliability, Maintainability, Hotspots, Duplication `<=3%`, Coverage `>=80%`) | [references/sonarqube-gate.md](references/sonarqube-gate.md) | Always on PR/diff pre-flight checks, CI gate prep, or Full mode |
+
+### Pre-Commit Diff Anti-Regression Gate (When Applying Fixes)
+
+Before committing fixes for a SonarQube / code-audit pass, inspect `git diff` on every touched file so fixes do not introduce secondary gate failures:
+- No nested ternaries (`S3358`) or nested template literals (`S4624`) inside new/edited lines (including `.sort()` comparators and JSX props).
+- No single-line `if (...) stmt1; stmt2;` without `{ ... }` braces (`S2681`).
+- No nested helper functions left inside a function being refactored for `S3776` — extract helpers to **module/top level**, because nested functions still add their complexity (+1 nesting penalty) to the outer function.
+- No `tabIndex` added to non-interactive elements (`<li>`, `role="group"`), no React array-index `key`s (`S6479`), no default object literals (`S6478`), and no `void` operator on void-returning callbacks (`S3735`).
+- Verify all newly referenced types/symbols (e.g., `type FormEvent`) are imported cleanly.
 
 ## Phase 3: Triage & Validation Gate
 

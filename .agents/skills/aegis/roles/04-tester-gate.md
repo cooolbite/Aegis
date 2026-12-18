@@ -48,7 +48,7 @@ Apply `.agents/skills/code-audit/references/audit-dimensions.md` (§6 Performanc
 ### Axis 5: Code Health, SonarQube Quality Gate & Simplification (`code-audit` §1–§5 + `sonarqube-gate.md` + Ponytail)
 Apply `.agents/skills/code-audit/references/audit-dimensions.md` (§1–§5), `.agents/skills/code-audit/references/sonarqube-gate.md` (§1–§3, §5), and Ponytail minimalism:
 1. **Minimal Surgical Diff:** Tightly focused on the root cause; zero unrequested wrappers, factories, or abstractions with 1 caller.
-2. **Sonar Way Maintainability & Reliability:** Cognitive Complexity `<= 15` (`S3776`), parameters `<= 7` (`S107`), no nested ternaries (`S3358`), no dead stores/unused symbols (`S1854`/`S1481`), no identical branches (`S1871`), no floating promises (`S6544`), and duplicated lines `<= 3%`.
+2. **Sonar Way Maintainability & Reliability:** Cognitive Complexity `<= 15` (`S3776` — extract helpers to top/module level, not nested), parameters `<= 7` (`S107`), no nested ternaries/templates (`S3358`/`S4624`), no dead stores/unused symbols (`S1854`/`S1481`), no identical branches (`S1871`), no floating promises (`S6544`), React `key`/a11y rules (`S6479`/`S1082`/`S6819`/`S6847`/`S6848`/`S6853`), and duplicated lines `<= 3%`. Enforce `code-audit`'s **Pre-Commit Diff Anti-Regression Gate** (and SonarQube API pre-fetch when `sonar-project.properties` + local audit credentials exist).
 3. **Type, Test & Consistency Hygiene:** No unsafe `any`/`# type: ignore` escapes, assertion-free/skipped tests, or consistency rot; target `>= 80%` coverage on new code (run local coverage command when configured).
 4. **Dead Weight:** No commented-out code (`S125`), orphaned files, temporary logs, or unused imports (`S1128`).
 

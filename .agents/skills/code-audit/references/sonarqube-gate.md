@@ -21,10 +21,10 @@ Check every changed file and its callers for these top Sonar Way reliability rul
 
 - **Async / Promise flaws (`S6544`, `S4123`, `S7059`):** Floating/unawaited promises, `async` function passed where `void` callback is expected, `await` on non-thenables, missing `return await` inside `try/catch` (errors bypass `catch`).
 - **Null / Undefined & Collection Safety (`S2259`, `S3699`, `S2583`):** Dereferencing nullable values without guards, using return value of `void` function, always-true/always-false conditions, `typeof x === "null"`, comparing against `NaN` (`x === NaN` instead of `Number.isNaN(x)`).
-- **Equality & Operator Traps (`S1440`, `S1226`, `S1656`, `S1764`):** Loose equality (`==`/`!=` in JS/TS), self-assignment (`x = x`), identical expressions on both sides of binary operator (`a === a`, `a && a`), assignment inside `if`/`while` condition (`S1121`).
-- **Control-Flow & Loop Bugs (`S1751`, `S1763`, `S2189`, `S1994`):** Loops executing at most once (unconditional `break`/`return`), unreachable code after `return`/`throw`/`break`, infinite loops without exit condition, mutating loop counter inside body or wrong direction.
+- **Equality & Operator Traps (`S1440`, `S1226`, `S1656`, `S1764`, `S2757`, `S2871`):** Loose equality (`==`/`!=` in JS/TS), self-assignment (`x = x`), identical expressions on both sides of binary operator (`a === a`, `a && a`), assignment inside `if`/`while` condition (`S1121`), no-space unary minus after `=` (`x=-y` → `x = -y`, `S2757`), and `Array.prototype.sort()` without a comparator (`S2871` — when preserving UTF-16 order for hashes, write a top-level comparator with `if` instead of a nested ternary).
+- **Control-Flow & Loop Bugs (`S1751`, `S1763`, `S2189`, `S1994`, `S2681`):** Loops executing at most once (unconditional `break`/`return`), unreachable code after `return`/`throw`/`break`, infinite loops without exit condition, mutating loop counter inside body or wrong direction, and **braceless `if`/`else` followed by another statement on the same line** (`if (cond) return; next();` → `if (cond) { return; } next();`, `S2681`).
 - **Resource & Handle Leaks (`S2095`, `S2930`):** Unclosed streams, file descriptors, DB connections, HTTP response bodies, or `IDisposable` objects missing `using`/`try-with-resources`/`with`/`.finally()`.
-- **Regex & Format Bugs (`S5856`, `S5842`, `S2631`):** Invalid regex syntax, empty-string-matching loops, unescaped regex metacharacters, format string placeholder mismatches.
+- **Regex & Format Bugs (`S5856`, `S5842`, `S2631`, `S6324`):** Invalid regex syntax, empty-string-matching loops, unescaped regex metacharacters, format string placeholder mismatches, and **control characters (`\x00`) inside regex literals** (`S6324` — use `codePointAt(0) === 0` / character iteration instead).
 - **Exception Handling Bugs (`S1163`, `S1143`, `S3984`):** `return`/`throw` inside `finally` (swallows original exception), instantiating an `Error`/`Exception` without throwing it.
 
 ---
@@ -33,16 +33,25 @@ Check every changed file and its callers for these top Sonar Way reliability rul
 
 - **Cognitive Complexity (`S3776` — Threshold: `<= 15` per function/method):**
   - Every nested `if`, `else if`, `for`, `while`, `switch`, `catch`, ternary, or mixed boolean operator sequence (`a && b || c`) increments complexity (+1 per nesting level).
-  - **Fix:** Use early returns (guard clauses), extract cohesive helpers, or replace deep `switch`/`if-else` chains with lookup maps.
+  - **CRITICAL (SonarJS/TS):** Nested helper functions and inline callbacks defined *inside* a function/component **still add their complexity (+1 nesting penalty) to the outer function**. Always extract helpers and subcomponents to **module/top level** (never just move code into an inner function).
+  - **Fix:** Use early returns (guard clauses), extract top-level cohesive helpers/subcomponents, or replace deep `switch`/`if-else` chains with lookup maps.
 - **Deep Nesting (`S134`):** Control flow nested deeper than 3–4 levels.
 - **Too Many Parameters (`S107` — Threshold: `<= 7`):** Functions/constructors with `> 7` parameters → group related parameters into a typed options/DTO object.
-- **Nested Ternaries (`S3358`):** Extract into `if/else` or a small helper.
+- **Nested Ternaries & Nested Template Literals (`S3358`, `S4624`):** Extract into `if/else`, lookup maps, or small top-level helpers (including inside JSX props and `.sort()` comparators).
 - **Dead Code & Unused Symbols (`S1481`, `S1854`, `S1128`, `S1172`, `S1144`, `S125`):**
   - Unused local variables, dead stores (value written then overwritten/never read), unused imports, unused parameters (prefix with `_` only where language/rule allows), unused private methods, and **commented-out code blocks** (`S125`).
 - **Empty Blocks & Swallowed Exceptions (`S108`, `S2486`, `S1186`):** Empty `if`/`catch`/`finally` blocks or functions without an explanatory comment or deliberate handling.
 - **Identical / Redundant Branches (`S1871`, `S3923`, `S1066`, `S1125`):** Two `if`/`else`/`case` branches with identical bodies, all branches returning the same value, collapsible nested `if (a) { if (b) ... }`, redundant boolean literals (`if (flag === true)` or `return cond ? true : false`).
 - **Duplication & Magic Constants (`S1192`, `S109`):** Same string literal repeated `>= 3` times in a file → extract a named constant; avoid unexplained magic numbers in business logic.
-- **Type & Modern Idiom Smells (TS/JS `S6582`, `S6606`, `S4325`, `S6594`; Python `S1192`, `S5754`; C# `S1135`, `S2971`, `S6602`):** Prefer optional chaining (`?.`) and nullish coalescing (`??`), avoid redundant type assertions/casts, avoid bare `except:` in Python, avoid unnecessary LINQ `.ToList()`/`.Count() > 0` (use `.Any()`) in C#.
+- **Type, React & Modern Idiom Smells (TS/JS `S3735`, `S6478`, `S6479`, `S6582`, `S6606`, `S4325`, `S6594`, `S7764`; Python `S1192`, `S5754`; C# `S1135`, `S2971`, `S6602`):**
+  - Prefer optional chaining (`?.`), nullish coalescing (`??`), default parameters (`fn(x = 'a')` instead of `const v = x || 'a'`), and `globalThis` over `window` (`S7764`).
+  - Avoid the `void` operator (`S3735`, especially on callbacks that may already return `void`), avoid object literals as default parameter values (`S6478` — use `param?: T` + `param ?? { ... }`), and avoid redundant type assertions/casts.
+  - **React `key` (`S6479`):** Never use array `index` in JSX `key` — **including** template literals referencing `index` (`key={`item-${i}`}` still fails). Use stable IDs/composite keys, or for 1..N sequences generate values first (`Array.from({ length: n }, (_, i) => i + 1).map(num => <option key={num} ...>)`).
+- **React Accessibility Rules (`S1082`, `S6819`, `S6847`, `S6848`, `S6853` — Reliability & Maintainability):**
+  - Clickable non-interactive elements require a keyboard listener (`S1082`); never put `tabIndex` on non-interactive elements (`<li>`, `role="group"`).
+  - Associate `<label>` with a control (`htmlFor` or wrapping input, `S6853`); use `<span id=...>` + `aria-labelledby` for non-input groups (`radiogroup`).
+  - Prefer native semantic elements over ARIA roles (`S6819`: `<fieldset>`, `<progress>`, `role="toolbar"` instead of `role="group"`/`role="progressbar"` on `<div>`).
+  - Avoid `onClick`/`onKeyDown`/`onDrop` on static `<div>`/`<span>` (`S6847`/`S6848`): use `<button>`/`<a>`, `role="presentation"` on modal/sidebar backdrops, or add an explicit `// NOSONAR: <reason>` on the opening tag **only** when no native HTML equivalent exists (e.g., drag-and-drop dropzone wrapping `<input type="file">`, custom canvas drag/resize overlay).
 
 ---
 
