@@ -19,6 +19,14 @@ Conduct a source-first, evidence-backed audit combining **engineering health / t
 3. **Require a boundary and result for security findings.** Name the lower-trust principal, untrusted input, crossed trust boundary, affected resource, and concrete result. Do not elevate missing best practices, guessed deployment config, or self-impact into security findings.
 4. **Separate certainty from severity.** Only `confirmed` findings receive severity (`Critical` / `High` / `Medium` / `Low` / `Info`). Any claim that depends on unseen runtime, schema, or deployment behavior is `needs_validation` and gets **no severity**.
 5. **No sycophancy, no padding, no rewrites.** Skip "overall well-structured" filler. If a category has nothing material, write "Nothing material". Recommend specific, scoped fixes—never full rewrites.
+6. **Adversarial Judge stance ("assume it's broken").** Treat the code, design, and any prior AI-written fix as flawed until proven otherwise by concrete evidence. Actively hunt for unsupported claims, logical gaps, silent edge cases, and missing steps. Do not self-grade generously; when auditing work produced by the same model/session, flag it and recommend a cross-model adversarial pass for high-stakes logic (money, billing, formulas, data mutation).
+
+## Pre-Audit Gate: "In Your Own Words"
+
+Before diving into audits or edits that touch **data integrity, formulas/calculations, money/billing/compensation, or irreversible state changes**, state briefly:
+1. **Goal (`in your own words`):** One plain sentence restating what must be true (not just echoing the prompt).
+2. **3 Key Assumptions:** The top three assumptions about inputs, invariants, or business rules that would break the conclusion if false.
+3. **Surface mismatches immediately:** If any assumption is unverified in code or contradicts existing behavior, stop and flag it before editing.
 
 ## Phase 1: Orient & Scope (Full Mode)
 
@@ -60,6 +68,16 @@ Before reporting any finding as `confirmed`, pass every check:
 2. **Layer-Ordering Trap:** A `400` validation error before auth does **not** prove auth bypass; global body/schema parsers often run before auth middleware. Verify middleware registration order.
 3. **Authority & Impact Check:** "Admin can do X" is centralization risk, not a privilege escalation—unless a non-admin can reach it. "Technically possible" without a reachable path or real consequence is downgraded or rejected.
 4. **Intentionality Check:** Check comments, tests, and callers. If a pattern preserves ordering, concurrency safety, or backwards compatibility, move it to **Things that look bad but are actually fine** or **Open questions**.
+
+### Binary Audit Checklist (Pass / Fail Only)
+
+Replace vague verdicts ("looks clean", "mostly solid") with explicit `YES` / `NO` checks on the deliverable:
+- [ ] Every finding cites an exact `file:line`? (`YES` / `NO`)
+- [ ] Every security finding names lower-trust principal, untrusted input, trust boundary, and concrete result? (`YES` / `NO` / `N/A`)
+- [ ] Are unverified claims placed in `Needs Validation` with **no severity**? (`YES` / `NO`)
+- [ ] For data / formula / money logic: were the goal and 3 key assumptions stated `in your own words` before editing? (`YES` / `NO` / `N/A`)
+- [ ] Does every proposed fix avoid introducing regressions on boundary/null/zero/duplicate inputs? (`YES` / `NO`)
+- [ ] For high-stakes AI-written logic, was an adversarial cross-model review explicitly performed or recommended? (`YES` / `NO` / `N/A`)
 
 ### Severity Anchors (`confirmed` findings only)
 
