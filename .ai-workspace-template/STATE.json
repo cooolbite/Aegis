@@ -1,8 +1,16 @@
 {
+  "schema_version": 2,
   "project_status": "INITIALIZED",
   "current_phase": "PHASE_0_INIT",
-  "active_task_id": null,
+  "selected_playbooks": [],
+  "verification_mode": "per_task_green",
+  "boundary_task_id": null,
+  "exit_predicate": null,
+  "active_task_ids": [],
   "max_retries_per_task": 4,
+  "premise_gate_retry_threshold": 2,
+  "decisions_log_path": ".ai-workspace/decisions.tsv",
+  "last_checkpoint": null,
   "tasks": [],
   "decision_log": []
 }

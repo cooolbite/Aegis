@@ -1,61 +1,57 @@
-# Aegis — Autonomous Surgical Dev & Audit Squad
+# Aegis v2 — Autonomous Surgical Dev & Audit Squad (Automate Vibe Code)
 
-Production-grade autonomous multi-role engineering skill pack for modifying, fixing, refactoring, or extending existing codebases **without requiring an `SRS.md`**.
+Production-grade autonomous multi-role engineering orchestrator for **Antigravity** that modifies, fixes, refactors, optimizes, or extends existing codebases **without requiring an `SRS.md`**.
 
-Aegis orchestrates isolated, concurrent Antigravity sub-agents (`invoke_subagent`) in dependency-ordered waves, combining **@senior-fullstack + @ponytail** surgical TDD development with a strict **5-Axis QA Gate** powered by **`code-audit`** and **`security-audit`**.
+Aegis v2 fuses **Addy Osmani's Spec-Driven & 5-Axis Review**, **Ponytail minimalism**, **`code-audit` + SonarQube Quality Gate**, **Cloudflare `security-audit`**, and the full distilled engineering system of **`cursor/plugins/pstack`** (all 24 principles, 22 playbooks, and 35 operational skills) — **with zero extra top-level skill folders** (lazy-loaded on demand to eliminate skill bloat).
 
 ---
 
-## Included Components
+## Architecture (Zero Skill Bloat)
 
 ```text
 .agents/skills/
-├── aegis/                  # Primary orchestrator (SKILL.md + 4 role definitions)
-│   ├── SKILL.md
-│   └── roles/
-│       ├── 01-investigator-analyst.md
-│       ├── 02-spec-planner.md
-│       ├── 03-dev-agent.md
-│       └── 04-tester-gate.md
-├── code-audit/             # Source-first diff audit, 9 health dimensions & 4-check triage gate
-└── security-audit/         # Cloudflare security audit reference for deep boundary escalation
+├── aegis/
+│   ├── SKILL.md                          # Slim Master Router, Single-Writer Wave Engine & Circuit Breaker
+│   ├── roles/
+│   │   ├── 00-worker-contract.md         # Mandatory line-1 contract for all sub-agents (anti-over-gating, base-bug immunity, SHA echo)
+│   │   ├── 01-investigator-analyst.md    # /how + /why history + repro-first + 5-rung blast-radius + redesign flag
+│   │   ├── 02-spec-planner.md            # in-your-own-words + 2-shape architect + 4-item throughput checkpoint + subtract-before-add
+│   │   ├── 03-dev-agent.md               # @senior-fullstack + @ponytail + behavioral TDD + no-comments + Attack-the-Premise (retry >= 2)
+│   │   └── 04-tester-gate.md             # 5-Axis Executable Gate + interrogate repros + SonarQube Gate + comment-sicko + Binary Checklist
+│   ├── references/
+│   │   ├── principles-index.md           # All 24 engineering principles (cite ONLY if decision changed)
+│   │   ├── model-and-autonomy.md         # Antigravity role-to-model routing, two-way vs one-way doors, explicit skip contract
+│   │   └── anti-slop-and-comments.md     # Compact unslop filter, 5-item comment keep allowlist & MUST KILL suppressions
+│   └── playbooks/                        # Lazy-loaded ONLY when task matches
+│       ├── 01-front-door.md              # 5-part spec, in-your-own-words, reframe, sharpen, throwaway prototype
+│       ├── 02-bug-and-forensics.md       # Scientific bug-fix, live CDP forensics, SQLite trace forensics, benny safety invariants
+│       ├── 03-feature-and-refactor.md    # Feature flow, pin-first refactoring, visual-parity anti-tamper, TS best practices
+│       ├── 04-perf-and-hillclimb.md      # 7 Performance Mantras, 7-question benchmark-checklist, frozen-harness hillclimb
+│       ├── 05-arena-and-interrogate.md   # 6-phase hidden-rubric arena + executable-only multi-model interrogate + swarm integrity
+│       ├── 06-autonomous-and-resume.md   # Overnight loop, autopilot-full/stack, show-me-your-work TSV, pause-safely, session-pickup, recall, worktree-cleanup
+│       ├── 07-verify-and-ship.md         # verify-<app> harness, formal checks (mutant-caught), skeptical babysit, bottom-up shipping
+│       └── 08-learn-and-harden.md        # 4-tier correct ratchet, reflect transcript mining, no-prose ablation, blinded eval, ketchup, teach
+├── code-audit/                           # Source-first diff audit, Adversarial Judge, Pre-Audit Gate, Binary Checklist & SonarQube Gate
+└── security-audit/                       # Cloudflare security audit reference for deep boundary escalation
 
-.ai-workspace-template/     # Persistent state & artifact templates (STATE.json, TASK-SPEC.md, TASK-BOARD.md, REVIEW-LOG.md)
+.ai-workspace-template/                   # Single-writer PM state + isolated per-task worker handoffs
+├── STATE.json
+├── TASK-SPEC.md
+├── TASK-BOARD.md
+├── REVIEW-LOG.md
+├── decisions.tsv                         # Append-only show-me-your-work / hillclimb ledger
+└── tasks/                                # Isolated <ID>-dev.md and <ID>-qa.md (zero concurrent write races)
 ```
 
 ---
 
-## Workflow Overview
+## Core Upgrades in v2
 
-```text
-[User Task / Bug Request]
-           │
-           ▼
-Phase 0: Workspace Init (.ai-workspace/)
-           │
-           ▼
-Phase 1: Deep Investigation & Root-Cause Analysis (Investigator Sub-Agent)
-           │
-           ▼
-Phase 2: Task Spec & Scope Fence (Spec Planner Sub-Agent)
-           │
-           ▼
-Phase 3: Parallel Wave Surgical TDD (Dev Sub-Agents: @senior-fullstack + @ponytail)
-           │
-           ▼
-Phase 4: 5-Axis QA Gate (QA Gatekeeper: @code-audit + @security-audit)
-   ├── APPROVED ──► All tasks [x] ──► Completed
-   └── REJECTED ──► Retry (Circuit Breaker trips at >= 4)
-```
-
-### 5-Axis QA Gate (Phase 4)
-1. **Spec Compliance & Scope Fence:** Strict adherence to `TASK-SPEC.md`; zero edits outside target files or into Non-Goals.
-2. **Correctness & Zero Regression:** Task `Verify Command` passes with real assertions and full test suite passes 100%.
-3. **Security & Bug-Hunting (`code-audit` + `security-audit`):** Source-first diff audit (`vuln-patterns.md` incl. §8 Regression & Diff Hunting), escalating auth/crypto/critical boundaries to `security-audit/`.
-4. **Performance & Error Hygiene (`code-audit` §6–§7):** Zero N+1/unbounded queries, memory leaks, unclosed handles, or swallowed exceptions.
-5. **Code Health, SonarQube Gate & Simplification (`code-audit` + `sonarqube-gate.md` + Ponytail):** Sonar Way pre-flight (Cognitive Complexity `<= 15`, `0` Security Hotspots, `<= 3%` duplication, `>= 80%` new-code coverage), minimal surgical diff, no dead weight.
-
-Every finding must cite `file:line` and pass the 4-check triage gate (`confirmed` with severity vs. `needs_validation` without severity).
+- **Single-Writer State Engine:** Parallel Dev/QA sub-agents run in isolated workspaces (`Workspace: "share"`/`"branch"`) and write only to `.ai-workspace/tasks/<ID>-*.md`. Only the PM reconciles `STATE.json`, `TASK-BOARD.md`, `REVIEW-LOG.md`, and `decisions.tsv`.
+- **Attack-the-Premise Gate (`retries == 2`):** Stops blind patch loops before hitting the Circuit Breaker (`retries >= 4`) by forcing a 1-sentence shared premise and direct falsifying test.
+- **Executable-Only Adversarial Gate (`interrogate` + `blast-radius`):** Rejections on behavioral/security claims require executed repro proof (speculations logged as `Dropped`), plus Rung 4–5 proof of the load-bearing safety fact outside the diff.
+- **Anti-Over-Gating & Base-Bug Immunity (`00-worker-contract.md`):** Sub-agents verify strictly against the kickoff bar and report pre-existing base bugs in 1 line without false blocking.
+- **8 Lazy-Loaded Specialist Playbooks:** Covers throwaway prototyping, runtime/SQLite trace forensics, 7-mantra performance hillclimbing, multi-candidate `arena`, overnight `show-me-your-work` runs, `pause-safely`/`session-pickup`, `verify-<app>` harnesses, and 4-tier `correct` mechanical ratchets without bloating idle context.
 
 ---
 
@@ -68,5 +64,5 @@ Every finding must cite `file:line` and pass the 4-check triage gate (`confirmed
 2. Copy `.agents/` and `.ai-workspace-template/` into your target project root.
 3. Invoke in Antigravity:
    ```text
-   Use the aegis skill to resolve [task / bug description] autonomously with parallel sub-agents.
+   Use the aegis skill to resolve [task / bug / feature / perf goal] autonomously.
    ```

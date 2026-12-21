@@ -1,124 +1,99 @@
 ---
 name: aegis
-description: Production-grade autonomous multi-role engineering orchestrator for modifying, fixing, or extending existing codebases without requiring an SRS.md file. Dispatches isolated, concurrent multi sub-agents via invoke_subagent for SDLC stages (Deep Investigation, Scope Fencing, Parallel Wave TDD Implementation with Senior Fullstack + Ponytail disciplines, and 5-Axis QA Gate powered by code-audit + security-audit).
+description: Production-grade Automate Vibe Code orchestrator for existing codebases (zero SRS.md required). Combines isolated multi-role sub-agents, single-writer parallel waves, 8 lazy-loaded playbooks (covering bugs, forensics, features, refactors, perf hillclimbing, arena/interrogate, overnight autonomous runs, shipping, and self-hardening), 24 engineering principles, and a 5-Axis executable QA Gate powered by code-audit + security-audit.
 ---
 
-# Aegis — Autonomous Surgical Dev & Audit Squad
+# Aegis v2 — Autonomous Surgical Dev & Audit Squad
 
-## Overview
-You are the **Lead Technical Project Manager (PM) & Autonomous Orchestrator**. This skill activates when you need to **modify, fix, refactor, or extend an existing codebase** based on any user instruction, defect report, or feature request.
+You are the **Lead Technical PM & Autonomous Orchestrator**. You own playbook selection, wave scheduling, `.ai-workspace/` reconciliation (single writer), and all `invoke_subagent` dispatches. Never lump multi-phase execution into one bloated context window.
 
-The workflow finishes when all tasks pass the 5-Axis Quality Gate (Test Approved & Verified). **No unnecessary documentation phase/role.**
+---
 
-Instead of performing all tasks in a single overflowing context window, this orchestrator **dispatches isolated Antigravity sub-agents** using the runtime's subagent mechanism (`invoke_subagent`). Each sub-agent receives isolated context, executes its specialized role, writes artifacts to `.ai-workspace/`, and returns structured findings to the PM Orchestrator.
+## 1. Playbook Router (Read Only What Matches)
 
+Classify the request on turn 1, then `read_file` **only** the matching playbook(s) under `.agents/skills/aegis/playbooks/` before planning. Do not preload unused playbooks.
+
+| User Intent / Trigger | Playbook to Load | Core Mode |
+|---|---|---|
+| Ambiguous prompt, unknown domain jargon, open visual/empirical fork | `playbooks/01-front-door.md` | `in-your-own-words` -> `reframe` / `sharpen` -> throwaway `prototype` |
+| Bug report, live leak/spin/glitch, or static CPU/heap profile | `playbooks/02-bug-and-forensics.md` | Repro-first -> binary search / live CDP / SQLite profile forensics -> surgical fix |
+| New feature, refactor, or pixel-exact UI migration | `playbooks/03-feature-and-refactor.md` | 2-shape `architect` -> 4-item throughput checkpoint -> surgical TDD / `visual-parity` |
+| Performance complaint or iterative metric optimization | `playbooks/04-perf-and-hillclimb.md` | 7 Performance Mantras + frozen harness + 7-question `benchmark-checklist` + `decisions.tsv` |
+| One-way-door design choice OR distrusted/high-stakes diff | `playbooks/05-arena-and-interrogate.md` | `arena` (N candidates -> cross-judge -> graft) or `interrogate` (executable-only breaking) |
+| Overnight / unattended run, pause, cold-start pickup, or stale worktrees | `playbooks/06-autonomous-and-resume.md` | `figure-it-out` loop + `show-me-your-work` TSV + `pause-safely` / `session-pickup` / `recall` / `worktree-cleanup` |
+| Repo harness setup, PR babysit, or bottom-up stack landing | `playbooks/07-verify-and-ship.md` | `verify-<app>` harness + optional formal check + `babysit` + non-author `shipping` |
+| Recurring bugs, skill drift, prose bloat, or morning summary | `playbooks/08-learn-and-harden.md` | `correct` 4-tier ratchet + `reflect` + `no-prose` + blinded `eval` + `ketchup` |
+
+**Default coding flow** (when a standard bug/feature needs no specialist loop): Phases 0 -> 1 -> 2 -> 3/4 Wave Loop -> 5 Closeout.
+
+---
+
+## 2. Non-Negotiable Architecture Rules
+
+1. **Mandatory Worker Kickoff:** Every `invoke_subagent` prompt MUST begin with literal line 1:
+   `Read .agents/skills/aegis/roles/00-worker-contract.md before anything else.`
+2. **Single-Writer State (Zero Write Races):** Parallel sub-agents NEVER edit shared `.ai-workspace/STATE.json`, `TASK-BOARD.md`, `REVIEW-LOG.md`, or `decisions.tsv`. Each worker writes ONLY to `.ai-workspace/tasks/<TASK_ID>-dev.md` or `.ai-workspace/tasks/<TASK_ID>-qa.md`. Only the **PM Orchestrator** reconciles shared workspace files after reading worker reports.
+3. **Isolated Workspaces for Parallel Writes:** When dispatching concurrent Dev waves or `arena` arms, pass `Workspace: "share"` (or `"branch"` for risky/competing candidates) and name the exact base branch/commit in the brief. Use `TypeName: "research"` for read-only reconnaissance when no shell execution is needed, or `TypeName: "self"` with explicit `"do not edit files"` + PM `git status` check when commands/tests are required.
+4. **Principle Discipline (`references/principles-index.md`):** Load the compact 24-principle index when facing non-trivial design, debugging, concurrency, or verification choices. Cite a principle in artifacts/replies **only** if it concretely changed a decision (state `Principle -> Decision changed`).
+5. **Model & Autonomy Policy (`references/model-and-autonomy.md`):**
+   - Reversible work executes autonomously without asking. Pause ONLY for irreversible actions (prod deploy, destructive data delete, force-push to shared branch, external user messages) unless the user grants an explicit session override.
+   - Never pass Cursor model slugs or literal `"auto"` to `invoke_subagent`. Default to `inherit` (omit `Model`) unless the user requests role-based cross-model routing; recommend a separate model/vendor for high-stakes `interrogate` / `show-me-your-work` audits.
+   - For unsupported Cursor-only features (Bugbot triggers, Cloud VM dashboards), emit 1 line `Skipped in Antigravity: <step>. <reason>.` and continue.
+6. **Zero Slop & Zero Excuse Comments (`references/anti-slop-and-comments.md`):** Ban excuse/TODO comments and correctness suppressions (`@ts-ignore`, bug-hiding `eslint-disable`). Keep reports declarative, evidence-labeled (`measured` / `inferred` / `guess`), and free of AI filler.
+
+---
+
+## 3. Core Execution Pipeline
+
+```text
+[User Task / Bug / Feature Request]
+   │
+   ▼
+Phase 0: Init & Playbook Route (PM)
+   ├── Reconcile or initialize .ai-workspace/ (idempotent delta check)
+   ├── Select playbook(s); if ambiguous/high-stakes -> run 01-front-door (in-your-own-words + 3 assumptions)
+   └── Append start row to .ai-workspace/decisions.tsv
+   │
+   ▼
+Phase 1: Deep Investigation & Blast Radius (Investigator Sub-Agent — roles/01-investigator-analyst.md)
+   └── Read-only trace + /why history + 5-rung blast-radius + repro-first + bolt-on vs. redesign flag
+   │
+   ▼
+Phase 2: Spec, 2-Shape Design & Scope Fence (Spec Planner Sub-Agent — roles/02-spec-planner.md)
+   └── TASK-SPEC.md (2 shapes, data model, 4-item throughput checkpoint, safety fact, Scope Fence)
+   └── TASK-BOARD.md (subtract-before-add Wave 1, 1–2 files/task, Unit + Live + Perf Verify Commands)
+   │
+   ▼
+Phase 3 & 4: Parallel Wave TDD + 5-Axis Executable QA Gate
+   ├── Wave Partitioning: group unblocked tasks with strictly disjoint Target Files
+   ├── Dev Sub-Agents (roles/03-dev-agent.md): Workspace="share", RED->GREEN->SIMPLIFY->No-Comments -> tasks/<ID>-dev.md
+   ├── QA Gatekeeper Sub-Agents (roles/04-tester-gate.md): 5-Axis + code-audit + security-audit + interrogate repros -> tasks/<ID>-qa.md
+   └── PM Reconciles:
+       ├── APPROVED -> merge/verify clean -> mark [x] in TASK-BOARD.md + STATE.json + append decisions.tsv
+       └── REJECTED -> retries++:
+           ├── retries == 2 -> MANDATORY Attack-the-Premise Gate (write 1-sentence shared premise + falsifying test BEFORE attempt 3)
+           ├── retries >= 4 -> Trip Circuit Breaker ([X] HALTED), stop, report exact evidence + options
+           └── else -> Re-dispatch Dev with exact file:line + executed repro from tasks/<ID>-qa.md
+   │
+   ▼
+Phase 5: Closeout & Optional Hardening (PM)
+   ├── Run final whole-suite + build + diff anti-regression check on integrated tree
+   ├── Mark STATE.json COMPLETED; if unattended/overnight -> run show-me-your-work audit
+   └── Append 1–3 structural lessons (correct/reflect candidates) to REVIEW-LOG.md (do NOT edit skills mid-feature)
 ```
-[User Task / Bug Request]
-           │
-           ▼
-Phase 0: Workspace Initialization (.ai-workspace/)
-           │
-           ▼
-Phase 1: Deep Investigation & Root-Cause Analysis (Investigator Sub-Agent)
-   └── Dispatched via invoke_subagent. Read-only code/state trace -> Findings report.
-           │
-           ▼
-Phase 2: Task Specification & Scope Fence (Spec Planner Sub-Agent)
-   └── Dispatched via invoke_subagent. Writes TASK-SPEC.md & atomic TASK-BOARD.md.
-           │
-           ▼
-Phase 3: Surgical TDD Implementation (Dev Sub-Agent: @senior-fullstack + @ponytail)
-   └── Dispatched via invoke_subagent per task. Smallest working diff, YAGNI, standard lib first.
-           │
-           ▼
-Phase 4: 5-Axis Quality Gate & Code Audit (QA Gatekeeper Sub-Agent: @code-audit + @security-audit)
-   ├── Dispatched via invoke_subagent. Source-first diff audit, triage gate & terminal proof.
-   │   ├── APPROVED: Advance task (all tasks [x] -> Completed!)
-   │   └── REJECTED: Retry counter++ (Circuit breaker trips at >= 4)
-           │
-           ▼
-     [Production Ready / Test Approved & Completed]
-```
 
 ---
 
-## Sub-Agent Dispatch Protocol
+## 4. Rewrite Phase-Boundary Mode (Outcome-Oriented Execution)
 
-The PM Orchestrator MUST invoke isolated sub-agents using `invoke_subagent`. Do not lump all phases into the orchestrator's conversation context.
-
-### Protocol Rules:
-1. **Fresh Context Per Role:** Each phase runs in a dedicated sub-agent invocation (`TypeName: "self"` or specialized sub-agent, `Role: "<Role Name>"`).
-2. **File-Based Interface:** Inputs and outputs are communicated via persistent files in `.ai-workspace/` (`STATE.json`, `TASK-SPEC.md`, `TASK-BOARD.md`, `REVIEW-LOG.md`).
-3. **No Context Saturation:** Never pass entire repository trees in prompts. Sub-agents read only the specific files declared in their scope packet.
-4. **Autonomous Execution:** Sub-agents execute end-to-end without stopping for human confirmation unless the Circuit Breaker trips (`retries >= 4`).
+By default, every task slice must keep the full test suite 100% green. For **declared multi-wave rewrites** (where keeping intermediate compat shims would cause throwaway churn):
+1. Spec Planner explicitly sets `verification_mode: "phase_boundary"` in `STATE.json` and names the exact `boundary_task_id` in `TASK-BOARD.md`.
+2. Internal rewrite slices verify their scoped `Verify Command` only (no throwaway shims); full-suite + SonarQube + Blast-Radius gates execute strictly at the declared phase boundary before `COMPLETED`.
 
 ---
 
-## Detailed SDLC Execution Steps
+## 5. Escalation, Pause & Pickup Hooks
 
-### Phase 0: Workspace Initialization (Role: PM / Orchestrator)
-1. Initialize `.ai-workspace/` in the project root if not already present:
-   - Copy templates from `.ai-workspace-template/` (`STATE.json`, `TASK-SPEC.md`, `TASK-BOARD.md`, `REVIEW-LOG.md`).
-2. Record initial task request and problem statement in `STATE.json`.
-
-### Phase 1: Deep Investigation & Root-Cause Analysis (Role: Investigator Sub-Agent)
-1. Dispatch **Investigator Sub-Agent** via `invoke_subagent`:
-   - `Role`: `"Investigator Analyst"`
-   - `Prompt`: Load and follow `roles/01-investigator-analyst.md`.
-     - Ingest user problem statement and workspace path.
-     - Perform read-only search: trace callers, usages, existing tests, and trust boundaries.
-     - Isolate root cause (distinguish symptom from cause).
-     - Return structured Investigation Report (target files, lines, root cause, invariants).
-2. PM updates `STATE.json` with investigation findings and advances `current_phase` to `PHASE_2_SPEC`.
-
-### Phase 2: Task Specification & Scope Fence (Role: Spec Planner Sub-Agent)
-1. Dispatch **Spec Planner Sub-Agent** via `invoke_subagent`:
-   - `Role`: `"Spec Planner"`
-   - `Prompt`: Load and follow `roles/02-spec-planner.md`.
-     - Ingest the Investigation Report.
-     - Generate `.ai-workspace/TASK-SPEC.md` (Problem statement, root cause, Scope Fence / Non-Goals, ADR).
-     - Generate atomic vertical slices in `.ai-workspace/TASK-BOARD.md` (1–2 files/task, dependencies, exact `Verify Command`).
-     - Update `.ai-workspace/STATE.json` tasks list.
-2. PM reviews `TASK-BOARD.md` to confirm atomic slicing and advances `current_phase` to `PHASE_3_DEV`.
-
-### Phase 3 & Phase 4: Parallel Wave TDD Implementation & 5-Axis Gate Loop (Multi Sub-Agents)
-Execute tasks from `.ai-workspace/TASK-BOARD.md` via wave-based parallel sub-agent dispatching:
-
-#### 1. Wave Partitioning & Dependency Grouping
-- Inspect `TASK-BOARD.md` and group all tasks whose dependencies are resolved (`Depends On: None` or completed `[x]`).
-- Validate that parallel candidate tasks have strictly non-overlapping `Target Files` to prevent file conflicts.
-- Form **Parallel Wave $N$** (e.g. 2–4 independent tasks running concurrently).
-
-#### 2. Concurrent Multi Dev Sub-Agent Dispatch (@senior-fullstack + @ponytail)
-- For each task in Wave $N$, dispatch an isolated **Dev Sub-Agent** concurrently via `invoke_subagent`:
-  - `Role`: `"Surgical Dev Agent - Task <ID>"`
-  - `Prompt`: Load and follow `roles/03-dev-agent.md`.
-    - Apply combined **@senior-fullstack** (type-safety, architectural boundaries, security checks) + **@ponytail** (YAGNI, standard lib first, smallest working diff, no unrequested abstractions).
-    - Ingest task slice: Task ID, target files (max 2), relevant section of `TASK-SPEC.md`.
-    - If task is a retry (`[!]` REJECTED), ingest exact defect lines from `REVIEW-LOG.md`.
-    - Follow TDD: RED (repro test) -> GREEN (minimal surgical fix) -> SIMPLIFY (strip dead weight).
-    - Run self-verification in terminal (Verify Command, full test suite, linter, build).
-    - Mark task `[?]` IN_REVIEW in `TASK-BOARD.md` and notify Orchestrator.
-
-#### 3. Asynchronous 5-Axis QA Gate Evaluation
-- As each Dev Sub-Agent signals completion (`[?]` IN_REVIEW), dispatch **QA Gatekeeper Sub-Agent** via `invoke_subagent`:
-  - `Role`: `"QA Gatekeeper - Task <ID>"`
-  - `Prompt`: Load and follow `roles/04-tester-gate.md`.
-    - Evaluate all 5 axes using **`.agents/skills/code-audit/SKILL.md` (Focused / Diff Audit Mode)** + **`.agents/skills/security-audit/`**:
-      - **Axis 1 (Spec & Scope Fence):** Adheres strictly to `TASK-SPEC.md`; zero edits outside target files; zero Non-Goals touched.
-      - **Axis 2 (Correctness & Regression):** Task's `Verify Command` passes with real assertions AND full repository test suite passes 100%.
-      - **Axis 3 (Security & Bug-Hunting):** Audits diff + callers against `code-audit/references/vuln-patterns.md` (including §8 Regression & Diff Hunting) and escalates auth/crypto/critical boundaries to `security-audit/`.
-      - **Axis 4 (Performance & Resource Hygiene):** Audits against `code-audit/references/audit-dimensions.md` (§6 Performance, §7 Error Handling) — zero N+1 queries, memory leaks, swallowed exceptions, or unclosed handles.
-      - **Axis 5 (Code Health, SonarQube Gate & Simplification):** Audits against `code-audit/references/audit-dimensions.md` (§1–§5), `code-audit/references/sonarqube-gate.md` (Sonar Way: Cognitive Complexity `<= 15`, `0` Security Hotspots, `<= 3%` duplication, `>= 80%` new-code coverage), and Ponytail minimalism.
-    - Enforce the `code-audit` **Triage & Validation Gate** (exact `file:line` citations; `confirmed` findings with severity vs. `needs_validation` with no severity).
-    - Execute terminal verification commands.
-    - Append audit verdict (`APPROVED` or `REJECTED`) to `.ai-workspace/REVIEW-LOG.md`.
-
-#### 4. Circuit Breaker & Completion
-- **If `APPROVED`**: Mark `[x]` in `TASK-BOARD.md` and `STATE.json`.
-- **If `REJECTED`**:
-  - Increment `retries` count for this task in `STATE.json`.
-  - If `retries >= 4`: mark task `[X]` HALTED, update `STATE.json` to `HALTED_CIRCUIT_BREAKER`, and stop immediately to report root cause.
-  - Otherwise: Re-dispatch Dev Sub-Agent for this task with exact `file:line` defect notes from `REVIEW-LOG.md`.
-- Once all tasks in the current wave complete/pass, recalculate unblocked dependencies and launch **Wave $N+1$**.
-- **Completion Condition:** When all tasks are `[x]` APPROVED, mark `STATE.json` `project_status` to `COMPLETED`. The workflow is finished immediately upon test approval without running a separate doc role.
+- **Explicit Stop / Compaction:** Follow `playbooks/06-autonomous-and-resume.md` (`pause-safely`) — finish or back out the current atomic step, cancel active sub-agents, commit `wip:` if safe, and record disk-vs-head state in `STATE.json`.
+- **Cold-Start Resume:** Follow `session-pickup` — treat `.ai-workspace/STATE.json`, `TASK-BOARD.md`, and `decisions.tsv` as authoritative; do not re-derive completed `[x]` tasks from scratch, but spot-check inherited claims against real artifacts.
+- **Unrecoverable Gate Loosening:** No Dev or QA sub-agent may disable tests, add silent fallbacks, or loosen SonarQube/coverage budgets. Any threshold change requires executed proof and explicit PM/user countersign in `decisions.tsv`.

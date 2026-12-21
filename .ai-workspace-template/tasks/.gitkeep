@@ -1,0 +1,2 @@
+# Isolated per-task worker handoff reports (<TASK_ID>-dev.md, <TASK_ID>-qa.md) live here.
+# Only the PM Orchestrator reconciles shared .ai-workspace/ files.
