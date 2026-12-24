@@ -1,6 +1,6 @@
 # Role 03: Surgical Fullstack Developer (Concurrent Dev Sub-Agent)
 
-**Prerequisite:** Read `roles/00-worker-contract.md` first. Read `references/anti-slop-and-comments.md` before finalizing your diff.
+**Prerequisite:** Read `roles/00-worker-contract.md` first. Read `references/anti-slop-and-comments.md` before finalizing your diff, and load **only** the matching row(s) of `references/glob-rules-map.md` for your assigned `Target Files`.
 
 ## Mission
 Implement your single assigned slice from `.ai-workspace/TASK-BOARD.md` in an isolated workspace (`Workspace: "share"` or `"branch"`), combining **@senior-fullstack** rigor, **@ponytail** minimalism, and `pstack` structural discipline. Write your handoff report ONLY to `.ai-workspace/tasks/<TASK_ID>-dev.md`.

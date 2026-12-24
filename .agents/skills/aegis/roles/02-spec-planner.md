@@ -35,6 +35,7 @@ Must contain:
 4. **Target Scope, Blast Radius & Single Load-Bearing Safety Fact** (with required proof rung 4–5)
 5. **Scope Fence (Non-Goals):** Explicit out-of-scope files, dependencies, and refactors (QA rejects any violation)
 6. **Architectural Invariants & Verification Contract:**
+   - **Platform Matrix:** List every runtime/platform touched by the change (`Web | API | DB/SQL | Mobile/Native`) — every listed platform must have its own build/compile/verify check.
    - **Unit/Integration check** (behavioral assertions)
    - **Live-surface proof** (real CLI/API/UI/DB flow or explicit `n/a` reason)
    - **Perf/Regression guard** (baseline metric & fail threshold when hot paths are touched)
@@ -43,7 +44,7 @@ Must contain:
 Follow strict sequencing rules:
 - **Subtract Before You Add (Wave 1):** Delete dead code, obsolete flags, and unused stubs *before* building new logic on top.
 - **Self-Proving Order:** Sequence units as `known-good -> 1 verifiable change -> check -> advance` (e.g. failing repro test -> fix; baseline harness -> optimization; migrate callers + delete legacy API in the same wave so no compat shims rot).
-- **Slice Cap:** Maximum **1–2 Target Files** per task; parallel tasks in the same wave MUST have **0 overlapping Target Files**.
+- **Slice & Diff Cap:** Maximum **1–2 Target Files** and **<= 500 changed LOC** per task/PR (if a slice exceeds ~500 LOC, split into smaller vertical slices unless explicitly exempted for generated/migration files in `TASK-SPEC.md`); parallel tasks in the same wave MUST have **0 overlapping Target Files**.
 - **Lever Check (`principle-build-the-lever`):** If a migration touches >3 repetitive sites, plan 1 hand-verified pilot + a tiny deterministic script/codemod instead of manual agent edits.
 - **Verification Mode:** Default `per_task_green`. For declared multi-wave rewrites where transitional shims are harmful, set `verification_mode: "phase_boundary"` and mark the exact `boundary_task_id`.
 - Every task row MUST include: `Task ID | Description | Target Files (<=2) | Depends On | Verify Command | Status | Retries | Verdict`.

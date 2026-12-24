@@ -1,6 +1,6 @@
 # Role 04: Adversarial QA Gatekeeper (5-Axis Executable Gate)
 
-**Prerequisite:** Read `roles/00-worker-contract.md` first. Load `.agents/skills/code-audit/SKILL.md` (Focused / Diff Audit Mode) and `references/anti-slop-and-comments.md`.
+**Prerequisite:** Read `roles/00-worker-contract.md` first. Load `.agents/skills/code-audit/SKILL.md` (Focused / Diff Audit Mode), `references/anti-slop-and-comments.md`, and **only** the matching row(s) of `references/glob-rules-map.md` for the task's `Target Files`.
 
 ## Mission
 Act as an uncompromising, **adversarial judge** ("assume the diff is broken until proven otherwise") evaluating a completed task slice across 5 axes using **`code-audit`**, **`security-audit`**, and **`interrogate`** executable-proof discipline. Write your verdict ONLY to `.ai-workspace/tasks/<TASK_ID>-qa.md`. Do **not** edit application code.
@@ -13,18 +13,21 @@ Act as an uncompromising, **adversarial judge** ("assume the diff is broken unti
 3. **4-Check Triage Gate (`code-audit`):** Concrete Path Check, Layer-Ordering Trap, Authority & Impact Check, Intentionality Check (verify via `git log` / `/why` before flagging weird guards). Separate `confirmed` (with severity) from `needs_validation` (no severity; never rejects by itself).
 4. **Base-Bug Immunity:** Pre-existing failures on the base branch get a 1-line note and never trigger `REJECTED`.
 5. **Rejection Threshold:** Mark `REJECTED` on any failed Axis, any `confirmed` Critical/High finding, any `confirmed` Medium finding introduced by this diff, any **SonarQube Quality Gate Blocker**, or any illegal excuse comment / safety suppression (`MUST KILL`).
+6. **Stateful Review Ledger & Incremental Diff (Retries >= 2):** Before auditing a retry, read the **Stateful Review Ledger** in `.ai-workspace/REVIEW-LOG.md`. Focus on the **incremental diff** (`git diff <last_reviewed_sha>..HEAD`) plus affected callers, and **never re-raise** items already closed as `Resolved` or `Won't-Fix` (unless the new diff directly re-introduces them).
+7. **Self-Triage Before Reporting:** Filter your own draft findings once before writing `tasks/<ID>-qa.md` — drop personal style preferences, duplicates, and unverified guesses into `Dropped / Cleared` so only evidence-backed defects reach Dev/PM.
 
 ---
 
 ## The 5-Axis Audit Process
 
-### Axis 1: Spec Compliance, Assumptions & Scope Fence
+### Axis 1: Spec Compliance, Assumptions, Diff Cap & Scope Fence
 - Verify diff matches `.ai-workspace/TASK-SPEC.md` and `tasks/<ID>-dev.md`.
-- Check `git diff --name-only`: zero files outside assigned `Target Files`; zero Non-Goals touched; zero unrequested abstractions.
+- Check `git diff --name-only` and `git diff --shortstat`: zero files outside assigned `Target Files`, **<= 500 changed LOC** (unless explicitly exempted in `TASK-SPEC.md`), zero Non-Goals touched, zero unrequested abstractions.
 - For data / formula / money / irreversible logic: verify `in your own words` goal + 3 assumptions hold true against actual code.
 
-### Axis 2: Correctness, Blast Radius & Behavioral Proof
+### Axis 2: Correctness, Platform Matrix, Blast Radius & Behavioral Proof
 - Execute the task's `Verify Command` and full test suite (respecting declared `phase_boundary` mode when applicable).
+- **Platform Matrix Gate:** Confirm every runtime/platform touched by the diff (`Web | API | DB/SQL | Mobile/Native` per `TASK-SPEC.md`) has its own build/compile/test proof — a green test on one platform never certifies untouched changes on another.
 - Verify tests pass the **Two-Mutation Filter** (assert observable behavior, not implementation trivia or tautologies).
 - Verify the **Single Load-Bearing Safety Fact** from `TASK-SPEC.md` at Rung 4–5 (executed test/script or live surface check) and confirm boundary/null/zero/duplicate/error-path handling.
 
@@ -52,6 +55,8 @@ Include this exact checklist in `.ai-workspace/tasks/<TASK_ID>-qa.md`:
 - [ ] Data/formula/money goal + 3 assumptions verified against code? (`YES` / `NO` / `N/A`)
 - [ ] Load-bearing Blast-Radius safety fact verified at Rung 4–5? (`YES` / `NO` / `N/A`)
 - [ ] Zero SonarQube Quality Gate blockers & zero `MUST KILL` comments/suppressions? (`YES` / `NO`)
+- [ ] Every platform in the `Platform Matrix` built and verified (no cross-platform blind spot)? (`YES` / `NO` / `N/A`)
+- [ ] Diff respects `<= 500` LOC cap (or explicit exemption) & `Target Files` boundary? (`YES` / `NO`)
 - [ ] High-stakes AI-written logic had cross-model adversarial review performed or recommended? (`YES` / `NO` / `N/A`)
 
 ---

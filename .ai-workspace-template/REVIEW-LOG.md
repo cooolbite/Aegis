@@ -10,6 +10,14 @@
 5. **[Axis 5] Code Health, SonarQube Gate, Comment Purge & Minimalism:** Sonar Way pre-flight (`S3776 <= 15`, duplication `<= 3%`, coverage `>= 80%`), zero `MUST KILL` comments/suppressions, minimal reader load.
 
 ---
+## Stateful Review Ledger (Incremental Diff & Decisions)
+*(QA retries inspect `git diff <Last Reviewed SHA>..HEAD` first and NEVER re-raise items listed under `Resolved IDs` or `Won't-Fix`.)*
+
+| Task ID | Last Reviewed SHA | Resolved IDs | Won't-Fix (ID + Reason) |
+|---|---|---|---|
+| — | — | — | — |
+
+---
 ## Reconciled Review Entries
 *(PM appends each reviewed task summary: Task ID, Attempt #, Base/Head SHA, Reviewer Model, 5-Axis PASS/FAIL, Binary Checklist, Confirmed Findings + Repro Proof, Dropped Speculations, Verdict, and Principles Cited if decision changed)*
 

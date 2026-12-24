@@ -22,7 +22,7 @@ Most autonomous coding setups fail in predictable ways: overflowing a single con
 
 | Pillar | What Aegis Enforces |
 | :--- | :--- |
-| **Zero Skill Bloat** | Only **3** top-level skills (`aegis`, `code-audit`, `security-audit`). `aegis/SKILL.md` is 99 lines; all 8 playbooks & 3 references lazy-load only when matched. |
+| **Zero Skill Bloat** | Only **3** top-level skills (`aegis`, `code-audit`, `security-audit`). `aegis/SKILL.md` is ~100 lines; all 8 playbooks & 4 references (including Glob-Scoped Rules) lazy-load only when matched. |
 | **Single-Writer Concurrency** | Parallel Dev & QA sub-agents run in isolated workspaces (`share` / `branch`) and write only to `.ai-workspace/tasks/<ID>-*.md`. Only the PM reconciles shared state. |
 | **Attack-the-Premise Gate** | If a task fails the same gate **2 times**, Dev must stop patching, write the shared 1-sentence premise, and falsify it directly before attempt 3 (Circuit Breaker at 4). |
 | **Executable-Only Review** | Behavioral & security rejections require real executed repros (`interrogate`) and Rung 4–5 Blast-Radius proof — speculative prose goes to `Dropped`. |
@@ -57,7 +57,7 @@ Aegis routes your prompt on turn 1 and loads **only** the playbook(s) needed for
 
 | # | Playbook | When It Activates | Key Mechanics |
 | :-: | :--- | :--- | :--- |
-| **01** | [`01-front-door.md`](.agents/skills/aegis/playbooks/01-front-door.md) | Vague prompt, unfamiliar domain, visual/UX fork | 5-part spec, `in-your-own-words`, `reframe`, `sharpen`, single-switcher throwaway `prototype` |
+| **01** | [`01-front-door.md`](.agents/skills/aegis/playbooks/01-front-door.md) | Vague prompt, unfamiliar domain, visual/UX fork | 5-part spec, `in-your-own-words`, `/grill-me` interview, `GLOSSARY.md`, `reframe`, `sharpen`, throwaway `prototype` |
 | **02** | [`02-bug-and-forensics.md`](.agents/skills/aegis/playbooks/02-bug-and-forensics.md) | Bug, regression, live leak/spin, static profile | Repro-first binary search, live CDP forensics, SQLite-first trace analysis, dual-run repros |
 | **03** | [`03-feature-and-refactor.md`](.agents/skills/aegis/playbooks/03-feature-and-refactor.md) | New feature, refactor, pixel-exact UI migration | 2-shape `architect`, 4-item throughput checkpoint, pin-first refactor, anti-tamper `visual-parity` |
 | **04** | [`04-perf-and-hillclimb.md`](.agents/skills/aegis/playbooks/04-perf-and-hillclimb.md) | Slowness or iterative metric optimization | 7 Performance Mantras, 7-question `benchmark-checklist` (`inconclusive` gate), frozen-harness `hillclimb` |
@@ -72,8 +72,8 @@ Aegis routes your prompt on turn 1 and loads **only** the playbook(s) needed for
 
 Every completed slice is evaluated by a fresh **Adversarial QA Gatekeeper** (`roles/04-tester-gate.md`) that assumes the diff is broken until proven otherwise:
 
-1. **Axis 1 — Spec, Assumptions & Scope Fence:** Strictly matches `TASK-SPEC.md`; verifies `in your own words` goal + 3 assumptions on data/formula/money logic; zero edits outside assigned 1–2 target files or into Non-Goals.
-2. **Axis 2 — Correctness, Blast Radius & Behavioral Proof:** Task `Verify Command` + test suite pass; tests pass the Two-Mutation Filter; single load-bearing safety fact proven at Rung 4–5.
+1. **Axis 1 — Spec, Assumptions, Diff Cap & Scope Fence:** Strictly matches `TASK-SPEC.md`; verifies `in your own words` goal + 3 assumptions on data/formula/money logic; zero edits outside assigned 1–2 target files, `<= 500` changed LOC cap, and zero Non-Goals touched.
+2. **Axis 2 — Correctness, Platform Matrix, Blast Radius & Behavioral Proof:** Task `Verify Command` + test suite pass; every touched platform in the `Platform Matrix` built & verified; tests pass the Two-Mutation Filter; single load-bearing safety fact proven at Rung 4–5.
 3. **Axis 3 — Security & Bug-Hunting (`code-audit` + `security-audit`):** Source-first diff & caller audit (`vuln-patterns.md` §8), executable repros (`interrogate`), and `0` unreviewed SonarQube Security Hotspots.
 4. **Axis 4 — Performance, Benchmarks & Resource Hygiene:** Zero N+1/unbounded queries, leaks, or swallowed exceptions; perf claims must pass all 7 `benchmark-checklist` gates (else `INCONCLUSIVE`).
 5. **Axis 5 — Code Health, SonarQube Gate & Comment Purge:** Sonar Way pre-flight (`S3776 <= 15`, params `<= 7`, duplication `<= 3%`, coverage `>= 80%`), zero `MUST KILL` comments/suppressions, and minimal reader load.
@@ -100,7 +100,8 @@ Every QA verdict ends with an explicit **Binary Audit Checklist (`YES` / `NO` / 
 │   ├── references/
 │   │   ├── principles-index.md           # All 24 engineering principles (cite only when decision changed)
 │   │   ├── model-and-autonomy.md         # Antigravity model/workspace routing & two-way/one-way doors
-│   │   └── anti-slop-and-comments.md     # unslop filter, 5-item comment keep allowlist & PR body format
+│   │   ├── anti-slop-and-comments.md     # unslop filter, 5-item comment keep allowlist & PR body format
+│   │   └── glob-rules-map.md             # Glob-scoped domain rules (load only when Target Files match)
 │   └── playbooks/
 │       ├── 01-front-door.md
 │       ├── 02-bug-and-forensics.md

@@ -34,6 +34,8 @@
 - Non-Goal 3:
 
 ## 6. Architectural Invariants & Verification Contract
+- **Platform Matrix (every touched runtime must build & verify):** `Web | API | DB/SQL | Mobile/Native`
+- **Diff Size Cap:** `<= 500` changed LOC per task/PR (state explicit exemption only for generated/migration files)
 - **API / DB / Wire Invariants:**
 - **Unit / Behavioral Check:**
 - **Live-Surface Proof (CLI / API / UI / DB, or `n/a` reason):**

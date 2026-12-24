@@ -40,6 +40,7 @@ Classify the request on turn 1, then `read_file` **only** the matching playbook(
    - Never pass Cursor model slugs or literal `"auto"` to `invoke_subagent`. Default to `inherit` (omit `Model`) unless the user requests role-based cross-model routing; recommend a separate model/vendor for high-stakes `interrogate` / `show-me-your-work` audits.
    - For unsupported Cursor-only features (Bugbot triggers, Cloud VM dashboards), emit 1 line `Skipped in Antigravity: <step>. <reason>.` and continue.
 6. **Zero Slop & Zero Excuse Comments (`references/anti-slop-and-comments.md`):** Ban excuse/TODO comments and correctness suppressions (`@ts-ignore`, bug-hiding `eslint-disable`). Keep reports declarative, evidence-labeled (`measured` / `inferred` / `guess`), and free of AI filler.
+7. **Glob-Scoped Rules (`references/glob-rules-map.md`):** Dev and QA load only the domain rules matching their assigned `Target Files` (prevents Context Rot from carrying unrelated DB/Billing/UI rules into every session).
 
 ---
 

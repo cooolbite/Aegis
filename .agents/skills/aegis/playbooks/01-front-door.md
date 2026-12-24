@@ -16,11 +16,15 @@ Ensure the brief establishes:
 
 ---
 
-## 2. Pre-Flight Gate: `in-your-own-words`
+## 2. Pre-Flight Gate: `in-your-own-words`, Fog-of-War Interview & `GLOSSARY.md`
 Mandatory before touching **data integrity, financial/billing/compensation formulas, SQL migrations, or irreversible flows**:
 1. Restate the goal in **1 plain sentence** (never parrot the prompt).
 2. List the **3 load-bearing assumptions** that would break the solution if wrong.
 3. If any assumption is uncertain or conflicts with the codebase, surface it immediately before editing.
+
+**Fog-of-War Interview (`/grill-me` mode):** When product rules, edge cases, or ownership boundaries are ambiguous (e.g., multi-tenant roles, cancellation/refund behavior, multi-day calculations), interview the user **1 targeted question at a time** (with a recommended default) until hidden decisions are resolved—never let parallel Dev agents silently guess business rules.
+
+**Domain Dictionary (`GLOSSARY.md`):** On multi-module repos or parallel waves, check for (or create a compact) `GLOSSARY.md` defining core domain nouns (e.g., `Patient` vs `HN` vs `VN`, `Order` vs `Package`, `User` vs `Member`) so every sub-agent uses identical terminology across code, SQL, and UI.
 
 ---
 
