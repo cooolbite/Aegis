@@ -77,8 +77,9 @@ Phase 3 & 4: Parallel Wave TDD + 5-Axis Executable QA Gate
            └── else -> Re-dispatch Dev with exact file:line + executed repro from tasks/<ID>-qa.md
    │
    ▼
-Phase 5: Closeout & Optional Hardening (PM)
-   ├── Run final whole-suite + build + diff anti-regression check on integrated tree
+Phase 5: Closeout, SonarQube Gate & Git Ship (PM)
+   ├── Run final whole-suite tests + build + SonarQube Quality Gate check (0 new issues; query live SonarQube API/scanner when configured)
+   ├── Commit & Push to Gitea/GitHub (`playbooks/07-verify-and-ship.md` §5): stage scoped files (never secrets/scratch), Conventional Commit, `git push origin <branch>`, verify clean `git status`
    ├── Mark STATE.json COMPLETED; if unattended/overnight -> run show-me-your-work audit
    └── Append 1–3 structural lessons (correct/reflect candidates) to REVIEW-LOG.md (do NOT edit skills mid-feature)
 ```

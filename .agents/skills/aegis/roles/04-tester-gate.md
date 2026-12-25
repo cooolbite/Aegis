@@ -34,14 +34,16 @@ Act as an uncompromising, **adversarial judge** ("assume the diff is broken unti
 ### Axis 3: Security & Bug-Hunting (`code-audit` + `security-audit`)
 - Audit diff + callers via `.agents/skills/code-audit/references/vuln-patterns.md` (especially §8 Regression & Diff Hunting).
 - Escalate auth, crypto, tenant-isolation, or critical trust boundaries to `.agents/skills/security-audit/`.
-- Confirm `0` unreviewed SonarQube Security Hotspots (`sonarqube-gate.md` §4: secrets, weak crypto/RNG, injection sinks, ReDoS, TLS bypass, CORS/cookies, insecure perms).
+- Confirm `0` unreviewed SonarQube Security Hotspots (`sonarqube-gate.md` §4: secrets, weak crypto/RNG, injection sinks, ReDoS `S5852` including trailing-quantifier/greedy regexes like `/\/+$/` or `/.*$/` where linear `endsWith`/`indexOf`/`slice` applies, TLS bypass, CORS/cookies, insecure perms).
 
 ### Axis 4: Performance, Benchmarks & Resource Hygiene (`code-audit` §6–§7)
 - Zero N+1 queries, unbounded queries, blocking I/O on async hot paths, resource/handle leaks, or swallowed exceptions.
 - If the task makes a **performance claim**, enforce `playbooks/04-perf-and-hillclimb.md` (`benchmark-checklist` — limiter named, prod-tuned, errors counted, >=5 alternating runs; missing proof = `INCONCLUSIVE`, never `APPROVED`).
 
 ### Axis 5: Code Health, SonarQube Gate, Comment Purge & Minimalism
-- Apply `sonarqube-gate.md` (§1–§3, §5) and `code-audit` Pre-Commit Diff Anti-Regression Gate: Cognitive Complexity `<= 15` (`S3776`, helpers at top/module level), params `<= 7`, no nested ternaries/templates (`S3358`/`S4624`), no braceless multi-statement `if` (`S2681`), no dead code/unused symbols, React `key`/a11y rules, duplication `<= 3%`, new-code coverage `>= 80%` (run coverage tool if configured; else mark `Needs Validation`).
+- Apply `sonarqube-gate.md` (§1–§3, §5) and `code-audit` Pre-Commit Diff Anti-Regression Gate: Cognitive Complexity `<= 15` (`S3776`, helpers/subcomponents at top/module level), params `<= 7`, no nested ternaries/templates (`S3358`/`S4624`), no braceless multi-statement `if` (`S2681`), no dead code/unused symbols, React `key`/a11y rules, duplication `<= 3%`, new-code coverage `>= 80%` (run coverage tool if configured; else mark `Needs Validation`).
+- **React/JSX `S3776` Complexity Trap:** In React components, every JSX ternary (`? :`), `&&`/`||` branch, and `useCallback`/`useMemo` internal `try`/`if` counts toward the outer component's Cognitive Complexity. Extract subcomponents and async fetchers to **module/top level** whenever a component accumulates `>= 10` branches.
+- **Live SonarQube Quality Gate Check (When Configured):** If `sonar-project.properties` or `SONAR_HOST_URL` + `SONAR_TOKEN` (or `.env-audit`) exists, query `/api/qualitygates/project_status` and `/api/issues/search?componentKeys=<key>&inNewCodePeriod=true&statuses=OPEN,CONFIRMED,REOPENED` (never print tokens) and require `OK` with `0` new issues before `APPROVED`. If no live credentials/config exist locally, complete the static `sonarqube-gate.md` + linter + coverage check and record `SonarQube server scan pending CI` under `Needs Validation`.
 - **Comment-Sicko Gate (`references/anti-slop-and-comments.md`):** Flag every comment outside the 5-item keep allowlist and mark any correctness suppression (`@ts-ignore`, bug-hiding `eslint-disable`) or workaround confession (`do not remove`, `temporary hack`) as **`MUST KILL`**.
 - **Reader-Load & Ponytail Check:** Minimal surgical diff; no 1-caller forwarding wrappers; narrowest mutable state scope.
 

@@ -17,7 +17,7 @@ Implement your single assigned slice from `.ai-workspace/TASK-BOARD.md` in an is
 - **Minimize Reader Load (<30s test):** Inline 1-caller forwarding wrappers. Prefer narrowest state scope (`return value > local > field > module > global`) and derive state instead of syncing duplicate flags.
 - **Single Source of Truth:** Consolidate repeated decisions behind one function/registry instead of scattering parallel `if/else` chains.
 - **Idempotency & Safe Writes:** Make lifecycle scripts/migrations reconcile from current state -> goal; use temp-file + atomic rename for critical file writes.
-- **Pre-Commit Anti-Regression (SonarQube):** Keep Cognitive Complexity `<= 15` (`S3776` — extract helpers to **module/top level**, never nested inside a function), params `<= 7`, no nested ternaries/templates (`S3358`/`S4624`), no braceless multi-statement `if` (`S2681`), no React array-index `key` (`S6479`), no hardcoded secrets/weak crypto.
+- **Pre-Commit Anti-Regression (SonarQube):** Keep Cognitive Complexity `<= 15` (`S3776` — extract helpers/subcomponents to **module/top level**, never nested inside a function), params `<= 7`, no nested ternaries/templates (`S3358`/`S4624`), no braceless multi-statement `if` (`S2681`), no React array-index `key` (`S6479`), no backtracking/greedy regexes for simple trimming/splitting (`S5852` — prefer `endsWith`/`indexOf`/`slice` over `/\/+$/` or `/.*$/`), and no hardcoded secrets/weak crypto.
 
 ## 3. Surgical TDD Workflow (Behavioral Tests Only)
 1. **RED (Reproduce / Behavioral Assert):**

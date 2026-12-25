@@ -51,3 +51,17 @@ The highest-ROI lever for Automate Vibe Code is giving the repo a single rerunna
 3. **`git patch-id` Carryover:** After rebasing a child PR onto the newly landed trunk, compare `git patch-id` (plus deterministic check for doc/test-only diffs) to carry forward valid verdicts safely without wasteful full reruns; any behavioral diff invalidates the old verdict.
 4. **One-by-One State Readback:** After merging PR #1, read back actual forge PR state (merge-queued != merged), then retarget PR #2 to trunk, rebase cleanly, and repeat.
 5. *(Cursor-only `watch-pr` / Bugbot hooks: emit `Skipped in Antigravity: <step>.` and use `gh`/`git` CLI polling or Antigravity `schedule` when needed.)*
+
+---
+
+## 5. SonarQube Quality Gate & Direct Gitea / GitHub Commit-Push Protocol
+Use at Phase 5 Closeout whenever shipping verified work to **Gitea** or **GitHub** (direct branch push or feature branch):
+1. **Pre-Commit Gate (Zero Bypass):**
+   - Run unit tests (with coverage when available), linter (`0` errors / `0` warnings on touched files), and production build (respecting project-specific build rules, e.g., remote build scripts).
+   - Run SonarQube pre-flight (`sonarqube-gate.md`): confirm `S3776 <= 15` (including React/JSX branches extracted to module-level subcomponents), `0` nested ternaries (`S3358`), `0` unused symbols (`S1128`), and `0` unreviewed Security Hotspots.
+   - If live SonarQube config/credentials exist (`sonar-project.properties` + `SONAR_HOST_URL`/`SONAR_TOKEN` or `.env-audit`), run `sonar-scanner` or query `/api/qualitygates/project_status` and `/api/issues/search?inNewCodePeriod=true&statuses=OPEN,CONFIRMED,REOPENED` (never print tokens). Require `status: OK` and `0` new issues before shipping.
+2. **Safe Commit & Push (Gitea / GitHub):**
+   - Inspect `git remote -v` and `git status --short`; stage ONLY intended files (never commit `.env*`, tokens, credentials, or `scratch/`).
+   - Commit with **Conventional Commits**: `<type>(<scope>): <concise lowercase imperative summary>` (e.g., `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `chore`).
+   - Push to `origin <current-branch>` (never force-push shared/protected branches without explicit user approval), then confirm clean working tree via `git status --short`.
+   - If CI triggers SonarQube asynchronously after push, report the pushed commit SHA and note whether live SonarQube Quality Gate confirmation is complete or awaiting CI scan.
